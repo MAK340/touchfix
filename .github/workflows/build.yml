@@ -1,0 +1,51 @@
+name: Build TouchFix
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Compile and dex
+        run: |
+          set -e
+          PLATFORM=$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "Using $PLATFORM and $BUILD_TOOLS"
+          mkdir -p build/classes build/dex dist
+          javac --release 8 -Xlint:-options -cp "$PLATFORM/android.jar" -d build/classes src/com/mk/touchfix/*.java
+          "$BUILD_TOOLS/d8" --release --min-api 26 --lib "$PLATFORM/android.jar" --output build/dex $(find build/classes -name '*.class')
+          (cd build/dex && zip -q ../../dist/touchfix.jar classes.dex)
+          cp scripts/* dist/
+          cp README.md dist/
+          (cd dist && zip -q ../TouchFix.zip *)
+
+      - name: Unit test decoder
+        run: |
+          javac -cp build/classes -d build/test test/DecoderTest.java
+          java -cp build/classes:build/test DecoderTest
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TouchFix
+          path: dist/
+
+      - name: Publish release "latest"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest TouchFix.zip --title "TouchFix (latest build)" --notes "Built from ${GITHUB_SHA::7}. Download TouchFix.zip, unzip, run install-and-start.bat with the Rotate plugged in."
