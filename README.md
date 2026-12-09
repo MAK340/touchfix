@@ -8,7 +8,15 @@ The Rotate's touch panel (`goodix-ts`) reports itself to Android as a touchscree
 
 TouchFix runs in the background as the adb shell user. It takes exclusive control of the touch panel, reads your finger touches and sends them back to Android as an ordinary touchscreen. No root needed.
 
-## Install and start (Windows PC)
+## Easiest: the app (no PC)
+
+1. Install **Shizuku** on the Rotate (free: https://shizuku.rikka.app/download/) and start it with **Wireless debugging** (Shizuku shows the steps).
+2. Download **TouchFix.apk** from the [latest release](../../releases/latest) and install it.
+3. Open TouchFix, grant the Shizuku permission, tap **Start TouchFix**.
+
+TouchFix keeps running after you close the app. After a reboot, start Shizuku again, then tap Start in TouchFix.
+
+## Alternative: install and start from a Windows PC
 
 1. Download **TouchFix.zip** from the [latest release](../../releases/latest) and unzip it.
 2. Turn on **USB debugging** on the Rotate and plug it into the PC.
