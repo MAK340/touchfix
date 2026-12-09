@@ -225,7 +225,8 @@ public class MainActivity extends Activity {
 
     private String startCommand() {
         String apk = getApplicationInfo().sourceDir;
-        return "pkill -f " + MAIN_PATTERN + " 2>/dev/null; sleep 0.3; "
+        // No pkill here: its pattern would match this very command line and kill it.
+        return ""
                 + "( setsid env CLASSPATH='" + apk + "' app_process /system/bin " + MAIN_CLASS
                 + " > " + LOG + " 2>&1 & ); sleep 1.5";
     }
