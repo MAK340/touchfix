@@ -52,7 +52,7 @@ jobs:
           if [ -n "$KEYSTORE_B64" ]; then
             printf '%s' "$KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/touchfix.jks"
             export TOUCHFIX_KEYSTORE="$RUNNER_TEMP/touchfix.jks"
-            export TOUCHFIX_KEYSTORE_PASSWORD="$(printf '%s' "$TOUCHFIX_KEYSTORE_PASSWORD" | tr -d '\r\n ')"
+            export TOUCHFIX_KEYSTORE_PASSWORD="$(printf '%s' "$TOUCHFIX_KEYSTORE_PASSWORD" | tr -cd 'a-z0-9')"
           fi
           gradle --no-daemon :app:assembleRelease
           cp app/build/outputs/apk/release/app-release.apk TouchFix.apk
