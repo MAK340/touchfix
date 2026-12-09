@@ -318,6 +318,33 @@ public final class Main {
     // ------------------------------------------------------------- low level
 
     private static String findDevice(String name) {
+        // On the Rotate, /sys/class/input and /proc/bus/input are blocked for the
+        // shell user, but `getevent -p` can still read device names.
+        try {
+            Process p = Runtime.getRuntime().exec(new String[]{"getevent", "-p"});
+            java.io.BufferedReader r = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(p.getInputStream()));
+            String line;
+            String cur = null;
+            String found = null;
+            while ((line = r.readLine()) != null) {
+                line = line.trim();
+                if (line.startsWith("add device")) {
+                    int i = line.indexOf("/dev/input/");
+                    cur = i >= 0 ? line.substring(i).trim() : null;
+                } else if (line.startsWith("name:") && cur != null && found == null) {
+                    String n = line.substring(5).trim();
+                    if (n.length() >= 2 && n.startsWith("\"") && n.endsWith("\"")) {
+                        n = n.substring(1, n.length() - 1);
+                    }
+                    if (n.equals(name)) found = cur;
+                }
+            }
+            p.waitFor();
+            if (found != null) return found;
+        } catch (Exception e) {
+            log("Note: getevent lookup failed (" + e + ")");
+        }
         File[] files = new File("/dev/input").listFiles();
         if (files == null) return null;
         for (File f : files) {

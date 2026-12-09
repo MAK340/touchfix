@@ -35,6 +35,8 @@ public class MainActivity extends Activity {
     private static final String SHIZUKU_PKG = "moe.shizuku.privileged.api";
     private static final String LOG = "/data/local/tmp/touchfix.log";
     private static final String MAIN_CLASS = "com.mk.touchfix.Main";
+    // Bracket pattern so pgrep/pkill don't match the shell running the command itself.
+    private static final String MAIN_PATTERN = "'com[.]mk[.]touchfix[.]Main'";
     private static final int REQ = 7;
 
     private enum State { CHECKING, NO_SHIZUKU_APP, SHIZUKU_NOT_RUNNING, NEED_PERMISSION, STOPPED, RUNNING }
@@ -214,7 +216,7 @@ public class MainActivity extends Activity {
                 runAndRefresh(startCommand());
                 break;
             case RUNNING:
-                runAndRefresh("pkill -f " + MAIN_CLASS + "; sleep 0.5; echo stopped >> " + LOG);
+                runAndRefresh("pkill -f " + MAIN_PATTERN + "; sleep 0.5; echo stopped >> " + LOG);
                 break;
             default:
                 break;
@@ -223,7 +225,7 @@ public class MainActivity extends Activity {
 
     private String startCommand() {
         String apk = getApplicationInfo().sourceDir;
-        return "pkill -f " + MAIN_CLASS + " 2>/dev/null; sleep 0.3; "
+        return "pkill -f " + MAIN_PATTERN + " 2>/dev/null; sleep 0.3; "
                 + "( setsid env CLASSPATH='" + apk + "' app_process /system/bin " + MAIN_CLASS
                 + " > " + LOG + " 2>&1 & ); sleep 1.5";
     }
@@ -259,7 +261,7 @@ public class MainActivity extends Activity {
             return;
         }
         try {
-            String pids = exec("pgrep -f " + MAIN_CLASS).trim();
+            String pids = exec("pgrep -f " + MAIN_PATTERN).trim();
             String log = exec("tail -n 40 " + LOG + " 2>/dev/null");
             setState(pids.isEmpty() ? State.STOPPED : State.RUNNING, log);
         } catch (Throwable t) {
