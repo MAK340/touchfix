@@ -50,7 +50,7 @@ jobs:
           TOUCHFIX_KEYSTORE_PASSWORD: ${{ secrets.TOUCHFIX_KEYSTORE_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/touchfix.jks"
+            printf '%s' "$KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/touchfix.jks"
             export TOUCHFIX_KEYSTORE="$RUNNER_TEMP/touchfix.jks"
           fi
           gradle --no-daemon :app:assembleRelease
